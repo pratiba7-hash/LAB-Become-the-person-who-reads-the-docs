@@ -1,0 +1,18 @@
+AI Agent,,,,,,
+Node,Parameters,Settings,What It Does,JSON Input,JSON Output,Key Transformations
+When Chat Message Received,Chat Trigger,Chat Session,Starts workflow when a chat message is received,"Chat message (e.g. {""text"":""Create meeting notes""})",Standard n8n JSON with chat metadata,Converts chat input into workflow data
+AI Agent,"System Prompt, Chat Model, Memory, Tools","Max Iterations, Error Handling","Coordinates reasoning, memory retrieval and tool usage",User message,AI-generated response or tool request,User input → reasoning → tool execution
+OpenAI Chat Model,"OpenAI key, Model (GPT 5.4-MINI), ",Error handling,Large Language Model used by AI Agent,Prompt from AI Agent,Generated completion,Prompt → AI response
+Simple Memory,"Session Key, Context Window",,Stores and retrieves previous conversation,Current message + session ID,Conversation history,Maintains conversational context
+MCP Client,"MCP Server URL, Available Tools ( search_docs_by_lang_chain)",,Gives AI Agent access to external MCP tools,Tool request,Tool result,AI request → external tool execution
+Notion - Create Page,"Database, Parent Page, Properties",Authentication,Creates a new page in Notion,Title/content,Notion page metadata,Text → Notion page
+,,,,,,
+RAG,,,,,,
+Node,Parameters,Settings,What It Does,JSON Input,JSON Output,Key Transformations
+Upload your file here,"File upload field, accepted file type",Form trigger enabled,Lets the user upload a document for ingestion,"{ ""file"": ""..."", ""metadata"": {...} }","{ ""file"": ""..."", ""metadata"": {...} }",Captures the raw file from the user
+Default Data Loader,"Source file, loader type",Default loader enabled,Reads the uploaded file and extracts its content,"{ ""file"": ""..."", ""metadata"": {...} }","{ ""documents"": [{ ""text"": ""..."", ""metadata"": {...} }] }",Converts file into structured document text
+Insert Data to Store,"memory key, embedding batch size",,Stores the loaded document chunks into the database/vector store,"{ ""documents"": [...], ""embedding"": [...] }","{ ""stored"": true, ""ids"": [...] }",Saves embedded documents for later retrieval
+When chat message received,"Chat prompt, session context",Chat trigger enabled,Starts the retrieval flow when a user sends a message,"{ ""message"": ""..."" }","{ ""message"": ""..."" }",Accepts user query as agent input
+AI Agent,"System prompt, memory, tool config",Agent mode enabled,Coordinates the chat model and the query tool,"{ ""message"": ""..."" }","{ ""answer"": ""..."" }",Decides how to use the query tool and form the final answer
+OpenAI Chat Model,"Model name,  ",Chat model connected to agent,Generates the final natural-language response,"{ ""messages"": [...] }","{ ""content"": ""..."" }",Turns retrieved context into a user-facing answer
+Query Data Tool,"Retriever name, top_k, filter, embedding input",Tool connected to agent,Searches the stored data for relevant chunks,"{ ""query"": ""..."", ""embedding"": [...] }","{ ""matches"": [{ ""text"": ""..."", ""score"": 0.91 }] }",Performs semantic retrieval over stored vectors
